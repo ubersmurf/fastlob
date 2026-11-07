@@ -10,4 +10,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DFASTLOB_SANITIZE=${{ matrix.sanitize }}
       - run: cmake --build build
-      - run: cmake --test-dir build --output-on-failure
+      - run: ctest --test-dir build --output-on-failure
