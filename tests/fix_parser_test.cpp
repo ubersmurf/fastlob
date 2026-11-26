@@ -324,6 +324,19 @@ TEST(NewOrderSingleTest, ParsesMarketOrderWithoutPriceAndDefaultsTifToDay) {
     EXPECT_EQ(order.tif, fastlob::TimeInForce::Day);
 }
 
+// reject orderqty overflow
+TEST(FieldTokenizationTest, RejectsOrderQtyOverflow) {
+    // INT64_MAX (9223372036854775807) kabul edilmeli
+    std::string max_qty = make_fix("35=D\x01" "11=O1\x01" "55=AAPL\x01" "54=1\x01" "38=9223372036854775807\x01" "40=2\x01" "44=100\x01");
+    EXPECT_TRUE(fastlob::parse_fix_message(max_qty).ok());
+
+    // INT64_MAX + 1 (9223372036854775808) reddedilmeli
+    std::string overflow_qty = make_fix("35=D\x01" "11=O1\x01" "55=AAPL\x01" "54=1\x01" "38=9223372036854775808\x01" "40=2\x01" "44=100\x01");
+    const auto res = fastlob::parse_fix_message(overflow_qty);
+    EXPECT_EQ(res.error, fastlob::ParseError::InvalidNumberFormat);
+    EXPECT_EQ(res.error_tag, 38U);
+}
+
 // ordtype F and G tests
 
 TEST(OrderCancelRequestTest, RejectsMissingRequiredTags) {

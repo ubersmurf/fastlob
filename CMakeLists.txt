@@ -31,6 +31,9 @@ endif()
 option(FASTLOB_BUILD_FUZZER "Build libFuzzer target (requires Clang)" OFF)
 
 if (FASTLOB_BUILD_FUZZER)
+    target_compile_options(fastlob PRIVATE -fsanitize=fuzzer-no-link,address,undefined -fno-omit-frame-pointer)
+    target_link_options(fastlob PUBLIC -fsanitize=address,undefined)
+
     add_executable(fix_parser_fuzz fuzz/fix_parser_fuzz.cpp)
     target_compile_options(fix_parser_fuzz PRIVATE -fsanitize=fuzzer,address,undefined -fno-omit-frame-pointer)
     target_link_options(fix_parser_fuzz PRIVATE -fsanitize=fuzzer,address,undefined)
