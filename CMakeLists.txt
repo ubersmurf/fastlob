@@ -19,7 +19,7 @@ if (FASTLOB_SANITIZE)
     target_link_options(fastlob_flags INTERFACE -fsanitize=address,undefined)
 endif()
 
-add_library(fastlob src/fix_parser.cpp)
+add_library(fastlob src/fix_parser.cpp src/order_book.cpp)
 target_include_directories(fastlob PUBLIC include)
 target_link_libraries(fastlob PUBLIC fastlob_flags)
 
